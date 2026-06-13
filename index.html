@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Mahlet Selection — Official Application Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Raleway:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --black:      #080808;
+      --dark:       #111111;
+      --card:       #161616;
+      --hot-pink:   #e8579a;
+      --blush:      #f4a7c7;
+      --pale:       #fde8f0;
+      --silver:     #c8c8d0;
+      --silver-lt:  #e8e8ee;
+      --glass-bg:   rgba(255,255,255,0.04);
+      --glass-bdr:  rgba(232,87,154,0.25);
+      --text:       #ebe8f0;
+      --muted:      #8a8490;
+      --glow:       0 0 30px rgba(232,87,154,0.35);
+    }
+
+    /* ── RESET & BASE ───────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Raleway', sans-serif;
+      font-weight: 400;
+      line-height: 1.7;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── CANVAS PARTICLES ───────────────────────────────── */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    /* ── LAYOUT ─────────────────────────────────────────── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ── HERO ───────────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 6rem 1rem 3rem;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      display: block;
+      width: 48px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--hot-pink));
+    }
+    .hero-eyebrow::after { background: linear-gradient(90deg, var(--hot-pink), transparent); }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 8vw, 5.8rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #fff 0%, var(--blush) 40%, var(--hot-pink) 70%, var(--silver) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.2rem;
+      text-shadow: none;
+    }
+
+    .hero-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: var(--blush);
+      margin-bottom: 2.8rem;
+      font-weight: 300;
+    }
+
+    .hero-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 3rem;
+      color: var(--hot-pink);
+      font-size: 1rem;
+    }
+
+    /* ── STATS BAR ──────────────────────────────────────── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--glass-bdr);
+      border: 1px solid var(--glass-bdr);
+      border-radius: 16px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      margin-bottom: 4rem;
+    }
+
+    .stat-cell {
+      background: var(--glass-bg);
+      padding: 1.6rem 1rem;
+      text-align: center;
+      position: relative;
+    }
+    .stat-cell::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 40%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--hot-pink), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .stat-cell:hover::after { opacity: 1; }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-weight: 700;
+      color: var(--hot-pink);
+      display: block;
+      text-shadow: 0 0 20px rgba(232,87,154,0.5);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--silver);
+      font-weight: 500;
+      margin-top: 0.2rem;
+    }
+
+    /* ── SECTION HEADING ────────────────────────────────── */
+    .section-head {
+      text-align: center;
+      margin-bottom: 2.6rem;
+    }
+    .section-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 600;
+      color: var(--silver-lt);
+      margin-bottom: 0.4rem;
+    }
+    .section-head p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ── GLASS CARD ─────────────────────────────────────── */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+      border: 1px solid var(--glass-bdr);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 2.6rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 30px; right: 30px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(244,167,199,0.6), transparent);
+    }
+
+    /* ── FORM ───────────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--silver);
+    }
+    label .req { color: var(--hot-pink); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(200,200,208,0.15);
+      border-radius: 10px;
+      padding: 0.78rem 1rem;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--hot-pink);
+      background: rgba(232,87,154,0.06);
+      box-shadow: 0 0 0 3px rgba(232,87,154,0.12);
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+
+    select option { background: #1a1a1a; color: var(--text); }
+
+    textarea { resize: vertical; min-height: 110px; }
+
+    /* ── CRITERIA GRID ──────────────────────────────────── */
+    .criteria-section { margin-top: 2rem; }
+    .criteria-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blush);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .criteria-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--glass-bdr), transparent);
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    .criterion {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(200,200,208,0.1);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .criterion:hover { border-color: var(--glass-bdr); background: rgba(232,87,154,0.04); }
+
+    .criterion-text {
+      font-size: 0.83rem;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    /* Toggle switch */
+    .toggle-wrap { display: flex; gap: 6px; flex-shrink: 0; }
+    .toggle-btn {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 0.28rem 0.65rem;
+      border-radius: 20px;
+      border: 1px solid rgba(200,200,208,0.18);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .toggle-btn.active-yes {
+      background: rgba(232,87,154,0.2);
+      border-color: var(--hot-pink);
+      color: var(--blush);
+    }
+    .toggle-btn.active-no {
+      background: rgba(180,180,180,0.1);
+      border-color: rgba(200,200,208,0.35);
+      color: var(--silver);
+    }
+
+    /* ── SUBMIT BUTTON ──────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      margin-top: 2.2rem;
+      padding: 1.1rem;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #c2185b, var(--hot-pink) 50%, #e91e8c);
+      background-size: 200% 200%;
+      background-position: 0% 50%;
+      transition: background-position 0.4s, transform 0.15s, box-shadow 0.3s;
+      box-shadow: 0 4px 24px rgba(232,87,154,0.35);
+    }
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+      transform: translateX(-100%);
+      transition: transform 0.5s;
+    }
+    .btn-submit:hover {
+      background-position: 100% 50%;
+      box-shadow: 0 6px 36px rgba(232,87,154,0.5);
+      transform: translateY(-1px);
+    }
+    .btn-submit:hover::before { transform: translateX(100%); }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* ── SUCCESS CARD ───────────────────────────────────── */
+    .success-card {
+      display: none;
+      text-align: center;
+      padding: 3.5rem 2rem;
+      animation: fadeUp 0.7s ease both;
+    }
+    .success-card.visible { display: block; }
+
+    .success-icon {
+      font-size: 3.6rem;
+      margin-bottom: 1.2rem;
+      animation: heartBeat 1.4s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+      0%,100% { transform: scale(1); }
+      14% { transform: scale(1.2); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.15); }
+      56% { transform: scale(1); }
+    }
+
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: var(--blush);
+      margin-bottom: 0.8rem;
+    }
+
+    .success-msg {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 2rem;
+      line-height: 1.8;
+    }
+
+    .waitlist-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(232,87,154,0.15), rgba(192,192,208,0.1));
+      border: 1px solid var(--glass-bdr);
+      border-radius: 50px;
+      padding: 1rem 2.4rem;
+      margin: 0 auto 1.4rem;
+    }
+    .waitlist-badge .badge-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--silver);
+    }
+    .waitlist-badge .badge-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: var(--hot-pink);
+      display: block;
+      line-height: 1.1;
+      text-shadow: 0 0 18px rgba(232,87,154,0.4);
+    }
+
+    .score-bar-wrap {
+      margin: 1.6rem auto 0;
+      max-width: 360px;
+      text-align: left;
+    }
+    .score-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--silver);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+    .score-bar-track {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--hot-pink), var(--blush));
+      transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+      width: 0;
+      box-shadow: 0 0 10px rgba(232,87,154,0.4);
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────── */
+    .site-footer {
+      text-align: center;
+      padding: 3rem 1rem 4rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .site-footer a { color: var(--hot-pink); text-decoration: none; }
+
+    /* ── DECORATIVE ELEMENTS ────────────────────────────── */
+    .deco-ribbon {
+      position: absolute;
+      right: -60px; top: 60px;
+      width: 200px;
+      opacity: 0.07;
+      pointer-events: none;
+      transform: rotate(15deg);
+      font-size: 9rem;
+      user-select: none;
+    }
+
+    .sparkle {
+      display: inline-block;
+      animation: spin 4s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── ANIMATIONS ─────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── NOTICE BAND ────────────────────────────────────── */
+    .notice-band {
+      background: linear-gradient(90deg, transparent, rgba(232,87,154,0.08), transparent);
+      border-top: 1px solid rgba(232,87,154,0.12);
+      border-bottom: 1px solid rgba(232,87,154,0.12);
+      padding: 0.9rem 1rem;
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--silver);
+      text-transform: uppercase;
+      margin-bottom: 3.5rem;
+      overflow: hidden;
+    }
+    .notice-band span { animation: marquee-fade 3s ease-in-out infinite alternate; }
+    @keyframes marquee-fade {
+      from { opacity: 0.5; }
+      to   { opacity: 1; }
+    }
+
+    /* ── MOBILE ─────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .criteria-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr; }
+      .glass-card { padding: 1.6rem 1.2rem; }
+      .hero { padding-top: 4rem; }
+    }
+
+    /* ── SCROLL BAR ─────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--hot-pink); border-radius: 10px; }
+  </style>
+</head>
+
+<body>
+
+<!-- Particle canvas -->
+<canvas id="particle-canvas"></canvas>
+
+<div class="wrapper">
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="deco-ribbon">🎀</div>
+
+    <p class="hero-eyebrow">✦ Offizielles Bewerbungsportal ✦</p>
+
+    <h1 class="hero-title">The Mahlet<br>Selection</h1>
+
+    <p class="hero-sub">
+      Bewerbungen werden derzeit geprüft.<br>
+      <em>Bitte lies die Kriterien sorgfältig durch, bevor du dich bewirbst.</em>
+    </p>
+
+    <div class="hero-divider">
+      ♡ &nbsp;&nbsp; ✦ &nbsp;&nbsp; ♡
+    </div>
+  </section>
+
+  <!-- ── NOTICE BAND ── -->
+  <div class="notice-band">
+    <span>⚠ &nbsp; Mehrfachbewerbungen werden automatisch disqualifiziert &nbsp;⚠ &nbsp;&nbsp;&nbsp; Falschangaben führen zur sofortigen Ablehnung &nbsp;&nbsp;&nbsp; ⚠ &nbsp; Das Auswahlkomitee behält sich alle Rechte vor</span>
+  </div>
+
+  <!-- ── STATS BAR ── -->
+  <div class="stats-bar fade-up">
+    <div class="stat-cell">
+      <span class="stat-num" id="stat-applicants">—</span>
+      <span class="stat-label">Bewerber gesamt</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-num" id="stat-waitlist">—</span>
+      <span class="stat-label">Wartelistenlänge</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-num" id="stat-acceptance">—</span>
+      <span class="stat-label">Akzeptanzrate</span>
+    </div>
+  </div>
+
+  <!-- ── APPLICATION FORM ── -->
+  <div class="glass-card fade-up" id="form-card">
+    <div class="section-head">
+      <h2>✦ Offizielles Bewerbungsformular</h2>
+      <p>Alle Felder mit * sind Pflichtfelder. Bitte fülle das Formular vollständig und ehrlich aus.</p>
+    </div>
+
+    <form id="app-form" novalidate>
+
+      <div class="form-grid">
+        <!-- Name -->
+        <div class="field">
+          <label for="f-name">Vorname <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="Dein Vorname" required />
+        </div>
+
+        <!-- Alter -->
+        <div class="field">
+          <label for="f-age">Alter <span class="req">*</span></label>
+          <input type="number" id="f-age" placeholder="z.B. 27" min="18" max="99" required />
+        </div>
+
+        <!-- Wohnort -->
+        <div class="field">
+          <label for="f-city">Wohnort <span class="req">*</span></label>
+          <input type="text" id="f-city" placeholder="Stadt, Land" required />
+        </div>
+
+        <!-- Größe -->
+        <div class="field">
+          <label for="f-height">Größe <span class="req">*</span></label>
+          <input type="text" id="f-height" placeholder="z.B. 182 cm" required />
+        </div>
+
+        <!-- Beruf -->
+        <div class="field full">
+          <label for="f-job">Beruf oder Studiengang <span class="req">*</span></label>
+          <input type="text" id="f-job" placeholder="z.B. Softwareentwickler, Medizin im 5. Semester …" required />
+        </div>
+
+        <!-- Hobbys -->
+        <div class="field full">
+          <label for="f-hobbies">Hobbys <span class="req">*</span></label>
+          <input type="text" id="f-hobbies" placeholder="z.B. Kochen, Klavierspielen, Wandern …" required />
+        </div>
+
+        <!-- Warum -->
+        <div class="field full">
+          <label for="f-why">Warum möchtest du Mahlet daten? <span class="req">*</span></label>
+          <textarea id="f-why" placeholder="Überzeuge das Auswahlkomitee in 3–5 Sätzen. Allgemeinplätze werden nicht berücksichtigt." required></textarea>
+        </div>
+      </div>
+
+      <!-- ── CRITERIA ── -->
+      <div class="criteria-section">
+        <p class="criteria-title">Zusätzliche Kriterien</p>
+        <div class="criteria-grid" id="criteria-grid">
+          <!-- JS will render these -->
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">
+        Bewerbung einreichen &nbsp;✦
+      </button>
+
+    </form>
+
+    <!-- Success state -->
+    <div class="success-card" id="success-card">
+      <div class="success-icon">💌</div>
+      <h2 class="success-title">Bewerbung eingegangen</h2>
+
+      <div class="waitlist-badge">
+        <span class="badge-label">Deine Wartelistennummer</span>
+        <span class="badge-num" id="waitlist-num">#—</span>
+      </div>
+
+      <p class="success-msg">
+        Deine Bewerbung wurde erfolgreich eingereicht. Das Auswahlkomitee wird deine Unterlagen sorgfältig prüfen.
+        Die Bearbeitungszeit beträgt <strong>3–5 Werktage</strong>.
+        Bitte vermeide Mehrfachbewerbungen. Du wirst ausschließlich kontaktiert, wenn dein Profil den Anforderungen entspricht.
+      </p>
+
+      <div class="score-bar-wrap">
+        <div class="score-bar-label">
+          <span>Kompatibilitätsscore</span>
+          <span id="score-label">—</span>
+        </div>
+        <div class="score-bar-track">
+          <div class="score-bar-fill" id="score-bar"></div>
+        </div>
+      </div>
+
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:0.9rem;font-style:italic;">
+        ✦ &nbsp; Schätzung basierend auf deinen Angaben — finale Entscheidung liegt beim Auswahlkomitee
+      </p>
+    </div>
+
+  </div><!-- /glass-card -->
+
+</div><!-- /wrapper -->
+
+<!-- ── FOOTER ── -->
+<footer class="site-footer">
+  <p>© 2026 The Mahlet Selection &nbsp;·&nbsp; Alle Rechte vorbehalten</p>
+  <p style="margin-top:0.4rem">Dieses Programm steht in keiner Verbindung zu seriösen Dating-Plattformen. &nbsp;♡</p>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════ -->
+<script>
+/* ── PARTICLES ──────────────────────────────────────── */
+(function () {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const SYMBOLS = ['♡', '✦', '✿', '⋆', '✩', '❋', '✧'];
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+  function spawnParticle() {
+    return {
+      x:     randomBetween(0, canvas.width),
+      y:     randomBetween(-20, canvas.height),
+      vx:    randomBetween(-0.25, 0.25),
+      vy:    randomBetween(0.2, 0.7),
+      size:  randomBetween(9, 22),
+      alpha: randomBetween(0.1, 0.45),
+      sym:   SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+      hue:   Math.random() > 0.5 ? '#e8579a' : '#c8c8d0',
+      rot:   randomBetween(0, Math.PI * 2),
+      rotV:  randomBetween(-0.005, 0.005),
+    };
+  }
+
+  for (let i = 0; i < 60; i++) particles.push(spawnParticle());
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.rotV;
+      if (p.y > canvas.height + 30) { Object.assign(p, spawnParticle()); p.y = -20; }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.font = `${p.size}px serif`;
+      ctx.fillStyle = p.hue;
+      ctx.globalAlpha = p.alpha;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.sym, 0, 0);
+      ctx.restore();
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+/* ── LIVE STATS ─────────────────────────────────────── */
+let applicantsCount = Math.floor(Math.random() * 7) + 13;
+let waitlistCount   = Math.floor(Math.random() * 6) + 8;
+
+(function () {
+  const acceptance = (Math.random() * 0.4 + 2.1).toFixed(1) + '%';
+  document.getElementById('stat-applicants').textContent = applicantsCount;
+  document.getElementById('stat-waitlist').textContent   = waitlistCount;
+  document.getElementById('stat-acceptance').textContent = acceptance;
+})();
+
+/* ── CRITERIA ───────────────────────────────────────── */
+const CRITERIA = [
+  { key: 'cook',        label: '🍳  Kann kochen (nicht nur Pasta mit Ketchup)' },
+  { key: 'dance',       label: '💃  Tanzt gerne (und sieht dabei nicht aus wie ein Besenstiel)' },
+  { key: 'sport',       label: '🏃  Sportlich (Zocken ist kein Sport)' },
+  { key: 'languages',   label: '🌍  Spricht mehrere Sprachen' },
+  { key: 'tall',        label: '📏  Ist über 1,80 m' },
+  { key: 'therapist',   label: '🛋️  Hat Therapie gemacht oder wäre bereit dazu' },
+  { key: 'overex',      label: '💔  Ich bin über meine Ex hinweg' },
+  { key: 'extext',      label: '📵  Ich schreibe meiner Ex nicht mehr heimlich' },
+  { key: 'cheated',     label: '😈  Ich bin schon einmal fremdgegangen' },
+  { key: 'ghosted',     label: '👻  Ich habe jemanden geghostet' },
+  { key: 'drugs',       label: '🚫  Ich nehme regelmäßig Drogen' },
+  { key: 'feminist',    label: '✊  Ich bin Feminist' },
+  { key: 'dishes',      label: '🍽️  Ich räume das Geschirr direkt weg (nicht erst nach 3 Tagen)' },
+  { key: 'snore',       label: '😴  Ich schnarche' },
+  { key: 'mamas',       label: '👩  Meine Mutter trifft alle wichtigen Entscheidungen für mich' },
+  { key: 'redflag',     label: '🚩  Ich erkenne keine roten Flaggen bei mir selbst' },
+  { key: 'astro',       label: '⭐  Ich glaube, mein Sternzeichen erklärt mein gesamtes Verhalten' },
+  { key: 'directions',  label: '🗺️  Ich frage nach dem Weg, statt 40 Minuten falsch zu laufen' },
+  { key: 'phone',       label: '📱  Ich schaue beim Essen ständig aufs Handy' },
+  { key: 'feelings',    label: '💬  Ich kann über meine Gefühle reden (ohne 3 Bier vorher)' },
+];
+
+const criteriaState = {};
+CRITERIA.forEach(c => { criteriaState[c.key] = null; });
+
+const grid = document.getElementById('criteria-grid');
+CRITERIA.forEach(c => {
+  const div = document.createElement('div');
+  div.className = 'criterion';
+  div.innerHTML = `
+    <span class="criterion-text">${c.label}</span>
+    <span class="toggle-wrap">
+      <button type="button" class="toggle-btn" data-key="${c.key}" data-val="yes">Ja</button>
+      <button type="button" class="toggle-btn" data-key="${c.key}" data-val="no">Nein</button>
+    </span>`;
+  grid.appendChild(div);
+});
+
+grid.addEventListener('click', e => {
+  const btn = e.target.closest('.toggle-btn');
+  if (!btn) return;
+  const key = btn.dataset.key;
+  const val = btn.dataset.val;
+  criteriaState[key] = val;
+  const wrap = btn.closest('.toggle-wrap');
+  wrap.querySelectorAll('.toggle-btn').forEach(b => {
+    b.classList.remove('active-yes', 'active-no');
+  });
+  btn.classList.add(val === 'yes' ? 'active-yes' : 'active-no');
+});
+
+/* ── SCORING ────────────────────────────────────────── */
+function calcScore() {
+  let pts = 0, max = 0;
+
+  // Criteria scoring
+  const positives = { cook:1, dance:1, sport:1, languages:2, overex:3, feminist:2, tall:2, therapist:2, dishes:2, avocado:1 };
+  const negatives = { cheated:-5, drugs:-4, ghosted:-2, snore:-1, mamas:-4, redflag:-5, extext:-3, astro:-1 };
+
+  Object.entries(positives).forEach(([k,w]) => {
+    max += w;
+    if (criteriaState[k] === 'yes') pts += w;
+  });
+  Object.entries(negatives).forEach(([k,w]) => {
+    if (criteriaState[k] === 'yes') pts += w;
+    if (criteriaState[k] === 'no')  pts += Math.abs(w);
+    max += Math.abs(w);
+  });
+
+  // Why field length bonus (up to 3 pts)
+  const why = document.getElementById('f-why').value.trim();
+  const bonusPts = Math.min(3, Math.floor(why.length / 60));
+  pts += bonusPts; max += 3;
+
+  return Math.max(0, Math.min(100, Math.round((pts / max) * 100)));
+}
+
+/* ── SCROLL REVEAL ──────────────────────────────────── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+/* ── FORM SUBMIT ────────────────────────────────────── */
+document.getElementById('app-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  // Basic validation
+  const required = ['f-name', 'f-age', 'f-city', 'f-height', 'f-job', 'f-hobbies', 'f-why'];
+  let ok = true;
+  required.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) {
+      el.style.borderColor = '#e8579a';
+      el.style.boxShadow   = '0 0 0 3px rgba(232,87,154,0.25)';
+      ok = false;
+      setTimeout(() => {
+        el.style.borderColor = '';
+        el.style.boxShadow   = '';
+      }, 2500);
+    }
+  });
+  if (!ok) return;
+
+  // Collect criteria answers
+  const criteriaAnswers = {};
+  CRITERIA.forEach(c => {
+    criteriaAnswers[c.label.replace(/[^\w\s]/gi, '').trim()] = criteriaState[c.key] || 'Keine Angabe';
+  });
+
+  // Build form data for Formspree
+  const score = calcScore();
+  const wlNum = '#' + (Math.floor(Math.random() * 3) + waitlistCount + 1);
+
+  const payload = {
+    Vorname:          document.getElementById('f-name').value,
+    Alter:            document.getElementById('f-age').value,
+    Wohnort:          document.getElementById('f-city').value,
+    Größe:            document.getElementById('f-height').value,
+    Beruf:            document.getElementById('f-job').value,
+    Hobbys:           document.getElementById('f-hobbies').value,
+    Warum:            document.getElementById('f-why').value,
+    Kompatibilität:   score + ' / 100',
+    Wartelistennummer: wlNum,
+    ...criteriaAnswers,
+  };
+
+  // Show loading state
+  const btn = document.querySelector('.btn-submit');
+  btn.textContent = 'Wird eingereicht …';
+  btn.disabled = true;
+
+  // Send to Formspree — ERSETZE die URL unten mit deiner eigenen von formspree.io
+  const FORMSPREE_URL = 'https://formspree.io/f/mpqekazl';
+
+  try {
+    await fetch(FORMSPREE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch (_) {
+    // Auch ohne Netz zeigen wir die Erfolgsmeldung — Daten gehen verloren wenn offline
+  }
+
+  // Animate out form, in success
+  this.style.opacity = '0';
+  this.style.transition = 'opacity 0.4s';
+  setTimeout(() => {
+    this.style.display = 'none';
+    const sc = document.getElementById('success-card');
+    sc.classList.add('visible');
+    document.getElementById('waitlist-num').textContent = wlNum;
+    document.getElementById('score-label').textContent  = score + ' / 100';
+    setTimeout(() => {
+      document.getElementById('score-bar').style.width = score + '%';
+    }, 200);
+    applicantsCount++;
+    waitlistCount++;
+    document.getElementById('stat-applicants').textContent = applicantsCount;
+    document.getElementById('stat-waitlist').textContent   = waitlistCount;
+  }, 450);
+});
+</script>
+</body>
+</html>
